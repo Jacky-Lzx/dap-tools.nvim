@@ -165,6 +165,25 @@
         "path:$DAP_TOOLS_CODELLDB",
         "exe:clang"
       ]
+    },
+    {
+      "name": "prompt",
+      "suite": "unit",
+      "command": [
+        "{nvim}",
+        "--headless",
+        "-u",
+        "NONE",
+        "-i",
+        "NONE",
+        "--noplugin",
+        "-l",
+        "tests/prompt.lua"
+      ],
+      "files": [
+        "tests/prompt.lua"
+      ],
+      "timeout": 60
     }
   ],
   "support": {

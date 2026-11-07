@@ -418,7 +418,14 @@ function M.watch(expression)
   if expression then
     add(expression)
   else
-    vim.ui.input({ prompt = "Watch expression: " }, add)
+    require("dap_tools.prompt").request({
+      prompt = "Watch expression: ",
+      hints = true,
+      history = "dap.watch",
+      validate = function(value)
+        return vim.trim(value) ~= "" and not value:find("[%z\r\n]") or "Use a nonempty single-line expression"
+      end,
+    }, add)
   end
 end
 
@@ -429,7 +436,18 @@ function M.evaluate()
     return
   end
   local frame, version = session.current_frame, epoch
-  vim.ui.input({ prompt = "Evaluate expression: " }, function(expression)
+  require("dap_tools.prompt").request({
+    prompt = "Evaluate expression: ",
+    hints = true,
+    multiline = true,
+    history = "dap.evaluate:" .. ((session.config or {}).type or "default"),
+    validate = function(value)
+      if not guard(session, frame, version) then
+        return "Debug frame changed; cancel and evaluate again"
+      end
+      return vim.trim(value) ~= "" and not value:find("%z") or "Expression required"
+    end,
+  }, function(expression)
     if not expression or expression == "" or not guard(session, frame, version) then
       return
     end
@@ -437,7 +455,7 @@ function M.evaluate()
       if not guard(session, frame, version) then
         return
       end
-      notify(err or expression .. " = " .. ((result or {}).result or "<no result>"))
+      notify(err or clean(expression) .. " = " .. ((result or {}).result or "<no result>"))
     end)
   end)
 end

@@ -37,9 +37,21 @@ function M.parse_args(text)
   return args
 end
 
+-- Share optional input-tools integration without changing the global provider.
+function M.request(opts, on_confirm)
+  local ok, tools = pcall(require, "input-tools")
+  if ok and type(tools) == "table" and type(tools.input) == "function" then
+    return tools.input(vim.tbl_extend("force", {}, opts, { vim_mode = true, position = "cursor" }), on_confirm)
+  end
+  local plain = vim.tbl_extend("force", {}, opts)
+  plain.hints, plain.history, plain.multiline = nil, nil, nil
+  plain.validate, plain.on_change, plain.change_delay = nil, nil, nil
+  return vim.ui.input(plain, on_confirm)
+end
+
 function M.input(opts)
   return coroutine.create(function(co)
-    vim.ui.input(opts, function(value)
+    M.request(opts, function(value)
       vim.schedule(function()
         local ok, err = coroutine.resume(co, value == nil and require("dap").ABORT or value)
         if not ok then

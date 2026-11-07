@@ -156,6 +156,14 @@ terminate nvim-dap sessions. Pending native nvim-dap resolution (such as an
 already-started Cargo build) belongs to nvim-dap and is not canceled by
 `cancel_launch()`.
 
+With optional input-tools.nvim, watch prompts validate a single-line expression
+and use isolated watch history. Evaluate prompts support multiline editing:
+Enter inserts a newline; Ctrl-S (or Enter in Normal mode) submits. Evaluation
+history is scoped by debug-adapter type. Hints describe the active mode. An
+empty expression or changed debug frame keeps the prompt open with an error;
+drafts never execute. Without input-tools, existing vim.ui.input callbacks are
+used with plain options. Final session/frame guards remain in place.
+
 Variable and watch responses are checked against session, frame and stop
 epoch, so previous requests cannot paint a newer stop. Variables are expanded
 on demand; large trees are capped, rather than fully materialized.
