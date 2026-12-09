@@ -2,6 +2,16 @@ local M = {}
 local options, dap, installed, pending, last = nil, nil, false, 0, nil
 local commands = {}
 local api = vim.api
+
+local function match_candidates(candidates, lead)
+  local ok, commands = pcall(require, "base_tools.user_command")
+  if ok and commands.match_candidates then
+    return commands.match_candidates(candidates, lead)
+  end
+  return vim.tbl_filter(function(candidate)
+    return vim.startswith(candidate, lead)
+  end, candidates)
+end
 local function notify(message, level)
   vim.notify(tostring(message), level or vim.log.levels.WARN, { title = "DAP Tools" })
 end
@@ -435,12 +445,12 @@ local definitions = {
     "Choose and launch configuration (! prompts for arguments)",
     nargs = "?",
     bang = true,
-    complete = function()
+    complete = function(lead)
       local names = {}
       for _, c in ipairs(M.configurations()) do
         names[#names + 1] = c.name
       end
-      return names
+      return match_candidates(names, lead)
     end,
   },
   DapToolsContinue = { M.continue, "Launch or continue debugging" },
@@ -459,8 +469,8 @@ local definitions = {
     end,
     "Toggle breakpoint or prompt for condition/log",
     nargs = "?",
-    complete = function()
-      return { "condition", "log" }
+    complete = function(lead)
+      return match_candidates({ "condition", "log" }, lead)
     end,
   },
   DapToolsWatch = {
