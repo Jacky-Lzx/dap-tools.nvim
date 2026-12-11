@@ -2,8 +2,8 @@ local M = {}
 
 function M.check()
   vim.health.start("dap-tools.nvim")
-  if vim.fn.has("nvim-0.11") == 0 then
-    vim.health.error("Neovim 0.11+ is required", { "Upgrade Neovim" })
+  if vim.fn.has("nvim-0.13.0") == 0 then
+    vim.health.error("Neovim 0.13.0+ is required", { "Upgrade Neovim" })
     return
   end
   local issues = {}
@@ -12,8 +12,11 @@ function M.check()
   end
   local dap = package.loaded.dap
   if not dap then
+    local tools = package.loaded.dap_tools
+    local available = tools and tools.status().backend_available
     if
-      #vim.api.nvim_get_runtime_file("lua/dap.lua", false) == 0
+      not available
+      and #vim.api.nvim_get_runtime_file("lua/dap.lua", false) == 0
       and #vim.api.nvim_get_runtime_file("lua/dap/init.lua", false) == 0
     then
       problem("error", "nvim-dap is unavailable; debugging cannot start.", { "Install/mount nvim-dap" })

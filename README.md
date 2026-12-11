@@ -10,7 +10,7 @@ Debugger launch workflows and an independent panel backed by nvim-dap.
 
 ## Requirements
 
-Neovim **0.11+**. `nvim-dap` is required. Install debug adapters separately; presets are opt-in.
+Neovim **0.13.0+**. `nvim-dap` is required. Install debug adapters separately; presets are opt-in.
 
 ## Installation
 

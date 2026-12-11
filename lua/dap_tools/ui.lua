@@ -368,20 +368,24 @@ function M.open(target, focus)
     win = api.nvim_get_current_win()
     api.nvim_win_set_buf(win, buf)
     if opts.position == "right" then
-      api.nvim_win_set_width(
+      api.nvim_win_resize(
         win,
         math.max(
           20,
           math.min(vim.o.columns - 4, math.floor(opts.height <= 1 and vim.o.columns * opts.height or opts.height))
-        )
+        ),
+        -1,
+        { anchor = "right" }
       )
     else
-      api.nvim_win_set_height(
+      api.nvim_win_resize(
         win,
+        -1,
         math.max(
           3,
           math.min(vim.o.lines - 4, math.floor(opts.height <= 1 and vim.o.lines * opts.height or opts.height))
-        )
+        ),
+        { anchor = "bottom" }
       )
     end
     for name, value in pairs({

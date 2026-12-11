@@ -13,7 +13,7 @@ CONTENTS                                                           *dap-tools*
 ==============================================================================
 QUICK START                                             *dap-tools-quickstart*
 
-Requires Neovim 0.11+. nvim-dap is required. Install debug adapters
+Requires Neovim 0.13.0+. nvim-dap is required. Install debug adapters
 separately; presets are opt-in.
 
 >lua
@@ -124,6 +124,7 @@ CONFIGURATION AND API                                      *dap-tools-options*
       },
       -- Optional integration for a package manager that mounts nvim-dap on demand:
       backend_loader = nil,
+      backend_available = nil, -- optional function for health checks without loading the backend
       -- Optional asynchronous preparation. Call done() on success or done(error).
       before_start = nil, -- function(config, ctx, done) ... end
     })

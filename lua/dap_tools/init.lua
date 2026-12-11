@@ -68,7 +68,7 @@ local function validate(opts)
     assert(type(ft) == "string" and type(source) == "string" and ft ~= source, "Invalid filetype alias")
     assert(not result.aliases[source], "Chained filetype aliases are unsupported")
   end
-  for _, name in ipairs({ "backend_loader", "before_start" }) do
+  for _, name in ipairs({ "backend_loader", "backend_available", "before_start" }) do
     assert(result[name] == nil or type(result[name]) == "function", name .. " must be a function")
   end
   assert(type(result.ui.height) == "number" and result.ui.height > 0, "ui.height must be positive")
@@ -412,8 +412,10 @@ function M.repl()
 end
 function M.status()
   local session = dap and dap.session()
+  local backend_available = options and options.backend_available
   return {
     initialized = installed,
+    backend_available = backend_available and backend_available(),
     session = session and { id = session.id, name = session.config.name, stopped = session.stopped_thread_id ~= nil }
       or nil,
     panel = package.loaded["dap_tools.ui"] and require("dap_tools.ui").is_open() or false,
@@ -501,6 +503,7 @@ for command, action in pairs({
 end
 
 function M.setup(opts)
+  assert(vim.fn.has("nvim-0.13.0") == 1, "dap-tools.nvim requires Neovim 0.13.0+")
   local next_options = validate(opts)
   local current = api.nvim_get_commands({})
   for name in pairs(definitions) do
