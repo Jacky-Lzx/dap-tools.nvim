@@ -529,10 +529,15 @@ function M.setup(opts)
     })
     commands[name] = api.nvim_get_commands({})[name]
   end
+  require("dap_tools.integrations.workspace").setup()
   return M
 end
 
 function M.dispose()
+  local workspace = package.loaded["dap_tools.integrations.workspace"]
+  if workspace then
+    workspace.dispose()
+  end
   M.cancel_launch()
   if installed then
     require("dap_tools.ui").dispose()

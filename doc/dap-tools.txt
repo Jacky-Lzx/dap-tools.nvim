@@ -82,6 +82,10 @@ The output page mirrors adapter output and the debuggee terminal. Enter
 program input in nvim-dap's terminal window. Global mappings are left to
 configuration.
 
+When workspace-tools.nvim is loaded, an open debug panel is closed before a
+workspace session is captured and reopened after manual saves. Restoring a
+workspace does not reopen a panel from an old debug session.
+
 API                                                            *dap-tools-api*
 require('dap_tools') provides setup(opts), run(name_or_config, opts),
 run_last(), continue(), action(name), breakpoint(kind), watch(expression),
